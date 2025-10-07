@@ -69,14 +69,14 @@ esp_err_t dht22_read(dht22_data_t *data) {
 
     // Step 1: Send start signal (LOW for 1ms)
     gpio_set_level(sensor_cfg.gpio_num, 0);
-    ets_delay_us(1000);
+    ets_delay_us(3000);
 
     // Step 2: Release and wait for DHT22 response
     gpio_set_level(sensor_cfg.gpio_num, 1);
-    ets_delay_us(30);
+    ets_delay_us(40);
 
     // Step 3: Wait for DHT22 to pull LOW
-    if(wait_for_state(0, 100) != ESP_OK) {
+    if(wait_for_state(0, 200) != ESP_OK) {
         portENABLE_INTERRUPTS();
         ESP_LOGE(TAG, "No response from sensor");
         data->valid = false;
@@ -84,7 +84,7 @@ esp_err_t dht22_read(dht22_data_t *data) {
     }
 
     // Step 4: Wait for DHT22 to pull HIGH
-    if(wait_for_state(1, 100) != ESP_OK) {
+    if(wait_for_state(1, 200) != ESP_OK) {
         portENABLE_INTERRUPTS();
         ESP_LOGE(TAG, "Response timeout");
         data->valid = false;
@@ -92,7 +92,7 @@ esp_err_t dht22_read(dht22_data_t *data) {
     }
 
     // Step 5: Wait for data transmission start
-    if(wait_for_state(0, 100) != ESP_OK) {
+    if(wait_for_state(0, 200) != ESP_OK) {
         portENABLE_INTERRUPTS();
         ESP_LOGE(TAG, "Data start timeout");
         data->valid = false;
